@@ -5,6 +5,7 @@
 #include <math.h>
 #include <string.h>
 #include "DHT.h"
+#include "secrets.h"
 
 // =====================================
 // 1. WIFI CONFIGURATION

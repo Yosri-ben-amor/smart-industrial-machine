@@ -20,3 +20,5 @@ venv/
 # System files
 .DS_Store
 Thumbs.db
+# ESP32 credentials
+secrets.h
