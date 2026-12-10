@@ -1,553 +1,382 @@
 # Smart Industrial Machine
+### Intelligent Motor Monitoring & Anomaly Detection System
 
-## 📌 Project Overview
-
-Smart Industrial Machine is an embedded intelligent condition-monitoring system designed to monitor the behavior of a rotating industrial machine in real time.
-
-The system acquires physical parameters such as vibration, temperature, electrical current, and rotational speed (RPM). These measurements are transmitted from an ESP32 to a PC through Wi-Fi and MQTT for storage, signal processing, anomaly detection, and Machine Learning.
-
-The main objective is to detect abnormal machine behavior and identify its possible operating condition.
-
+Embedded Systems | Industrial IoT | Predictive Maintenance
 ---
 
-## 🎯 Problem Statement
+## 1. Project Overview
 
-Industrial rotating machines can develop abnormal behavior due to mechanical or operational problems.
+**Smart Industrial Machine** is an embedded IoT-based monitoring system designed to supervise the operating condition of a rotating electrical motor in real time.
 
-If these problems are not detected early, they can lead to:
+The system collects physical parameters including temperature, vibration, electrical current, and rotational speed (RPM). An ESP32 acquires and transmits the measurements through Wi-Fi using the MQTT protocol.
 
-- Increased energy consumption
-- Excessive vibration
-- Overheating
-- Performance degradation
-- Mechanical damage
-- Unexpected machine downtime
+A Python Backend receives and processes the data, stores measurements in an SQLite database, and provides information to a web-based monitoring dashboard.
 
-The project aims to answer the following question:
+The main objective is to detect abnormal operating conditions, monitor motor performance, and establish a foundation for predictive maintenance.
 
-> **How can an embedded intelligent system monitor a rotating machine in real time, acquire its physical parameters, detect abnormal behavior, and classify the machine condition using signal processing and Machine Learning?**
+## 2. Problem Statement
 
----
+Industrial motors are essential components in many production systems. Mechanical and electrical problems can progressively affect their performance and cause unexpected shutdowns.
 
-## 💡 Project Objectives
+Common warning indicators include:
 
-The main objectives of the project are:
+- Excessive vibration.
+- Abnormal temperature increase.
+- Unusual electrical current consumption.
+- Unexpected rotational speed variations.
 
-- Design and build a small rotating-machine prototype.
-- Measure the main physical parameters of the machine.
-- Acquire vibration data using an accelerometer.
-- Measure motor temperature.
-- Measure electrical current consumption.
-- Measure rotational speed (RPM).
-- Use an ESP32 as the main embedded acquisition and communication system.
-- Transmit measurements to a PC through Wi-Fi.
-- Use MQTT for machine-to-PC communication.
-- Store and organize measurement data.
-- Analyze vibration signals using signal-processing techniques.
-- Extract relevant features from sensor data.
-- Detect abnormal behavior using threshold-based methods.
-- Build a labeled dataset from real machine experiments.
-- Develop a Machine Learning model for machine-state classification.
-- Create a dashboard for real-time monitoring and visualization.
-- Evaluate the performance and reliability of the complete system.
+Traditional maintenance approaches may not identify these problems early enough.
 
----
+This project proposes an embedded monitoring solution that continuously observes motor parameters and detects abnormal behavior through real-time measurements.
 
-## ⚙️ System Architecture
+## 3. Project Objectives
 
-The general architecture of the system is:
+- Develop an embedded motor-monitoring prototype.
+- Acquire temperature, vibration, current, and RPM measurements.
+- Use ESP32 for sensor acquisition and motor control.
+- Establish wireless communication using Wi-Fi and MQTT.
+- Develop a Python Backend using FastAPI.
+- Store measurements in an SQLite database.
+- Create a real-time web dashboard.
+- Implement threshold-based anomaly detection.
+- Provide visual and audible alerts.
+- Prepare the system for future Machine Learning integration.
+
+## 4. System Architecture
 
 ```text
-                    ┌──────────────────────────┐
-                    │    ROTATING MACHINE      │
-                    │                          │
-                    │      DC Motor 12V        │
-                    └────────────┬─────────────┘
-                                 │
-                 ┌───────────────┼───────────────┐
-                 │               │               │
-                 ▼               ▼               ▼
-            Vibration       Temperature      Current
-             Sensor           Sensor          Sensor
-                 │               │               │
-                 └───────────────┼───────────────┘
-                                 │
-                                 ▼
-                           RPM / Encoder
-                                 │
-                                 ▼
-                    ┌──────────────────────────┐
-                    │          ESP32           │
-                    │                          │
-                    │ Sensor Acquisition       │
-                    │ Data Processing          │
-                    │ Wi-Fi Communication      │
-                    └────────────┬─────────────┘
-                                 │
-                               Wi-Fi
-                                 │
-                                 ▼
-                         ┌──────────────┐
-                         │ MQTT Broker  │
-                         └──────┬───────┘
-                                │
-                                ▼
-                    ┌──────────────────────────┐
-                    │           PC             │
-                    │                          │
-                    │ Python Backend           │
-                    │ Data Storage             │
-                    │ Signal Processing        │
-                    │ Machine Learning         │
-                    └────────────┬─────────────┘
-                                 │
-                                 ▼
-                    ┌──────────────────────────┐
-                    │        Dashboard         │
-                    │                          │
-                    │ Temperature              │
-                    │ Current                  │
-                    │ RPM                      │
-                    │ Vibration                │
-                    │ Machine State            │
-                    │ Alerts                   │
-                    └──────────────────────────┘
+             ROTATING MOTOR
+                   |
+          +--------+--------+
+          |        |        |
+       Vibration Temperature Current
+        Sensor     Sensor   Sensor
+          |        |        |
+          +--------+--------+
+                   |
+                Encoder
+                   |
+                   v
+             +-----------+
+             |   ESP32   |
+             |           |
+             | Acquisition
+             | Processing
+             | Motor Control
+             +-----+-----+
+                   |
+                 Wi-Fi
+                   |
+                   v
+           +---------------+
+           |   Mosquitto   |
+           |  MQTT Broker  |
+           +-------+-------+
+                   |
+                   v
+           +---------------+
+           | Python Backend|
+           |    FastAPI    |
+           +-------+-------+
+                   |
+             +-----+-----+
+             |           |
+             v           v
+          SQLite      REST API
+             |           |
+             +-----+-----+
+                   |
+                   v
+            Web Dashboard
+```
 
-🔧 Hardware
-The initial hardware architecture includes:
-Component	Specification	Role
-ESP32	ESP32 DevKit V1 / ESP32-WROOM-32	Embedded acquisition and Wi-Fi
-DC Motor	12V, approximately 2500–3000 RPM, with encoder	Rotating machine
-Motor Driver	BTS7960 43A	Motor control
-Accelerometer	MPU6050 / GY-521	Vibration measurement
-Temperature Sensor	DS18B20	Temperature monitoring
-Current Sensor	INA219	Current measurement
-Encoder	Integrated with motor	RPM measurement
-Power Supply	12V DC, approximately 5A	Motor power
-DC-DC Converter	LM2596	Electronic power supply
-Display	OLED SSD1306 0.96" I2C	Local information
-Buzzer	Active 5V	Alarm
-LEDs	Red / Yellow / Green	Machine status
-Emergency Stop	Safety switch	Emergency shutdown
-Mechanical Parts	Support, shaft, bearings, rotating element	Machine prototype
+## 5. Hardware Components
 
+| Component | Model / Specification | Function |
+|---|---|---|
+| Microcontroller | ESP32 WROOM-32 | Acquisition and communication |
+| Accelerometer | GY-61 (ADXL335) | Vibration measurement |
+| Temperature Sensor | DHT11 | Temperature monitoring |
+| Current Sensor | ACS712 | Electrical current measurement |
+| Encoder | Motor encoder | RPM measurement |
+| Motor Driver | L298N | DC motor control |
+| DC Motor | DC motor | Rotating machine prototype |
+| Push Button | START / STOP | Motor control |
+| LEDs | Red / Green | Visual status indication |
+| Buzzer | Active buzzer | Audible alerts |
 
-The exact motor reference and mechanical components will be finalized during the design and mechanical phases.
+## 6. Software & Technologies
 
-📡 Communication
-The communication architecture is based on:
-ESP32
-   │
-   │ Wi-Fi
-   ▼
-MQTT Broker
-   │
-   ▼
-PC / Python
+| Technology | Role |
+|---|---|
+| C++ / Arduino | ESP32 firmware |
+| ESP32 | Embedded acquisition and control |
+| Wi-Fi | Wireless communication |
+| MQTT | Message transmission |
+| Eclipse Mosquitto | MQTT Broker |
+| Python | Backend development |
+| FastAPI | Backend and REST API |
+| SQLite | Data storage |
+| HTML | Dashboard structure |
+| CSS | Dashboard design |
+| JavaScript | Dynamic dashboard and interactions |
+| Visual Studio Code | Software development |
+| Arduino IDE | Firmware compilation and upload |
 
-MQTT will be used to transmit sensor measurements from the ESP32 to the PC.
-Example data:
+## 7. Sensor Connections
+
+### GY-61 – Accelerometer
+
+| GY-61 | ESP32 |
+|---|---|
+| VCC | 3.3V |
+| GND | GND |
+| X | GPIO 35 |
+| Y | GPIO 32 |
+| Z | GPIO 33 |
+
+### DHT11 – Temperature
+
+| DHT11 | ESP32 |
+|---|---|
+| VCC | 3.3V |
+| GND | GND |
+| DATA | GPIO 27 |
+
+### ACS712 – Current
+
+| ACS712 | Connection |
+|---|---|
+| VCC | 5V |
+| GND | Common GND |
+| OUT | Voltage divider → GPIO 34 |
+| IP+ / IP− | In series with motor current path |
+
+**Voltage divider:** Two 1.2 kΩ resistors are used to adapt the ACS712 output voltage to the ESP32 ADC input.
+
+### Encoder – RPM
+
+| Encoder | ESP32 |
+|---|---|
+| Signal A | GPIO 25 |
+| VCC | According to module specification |
+| GND | Common GND |
+
+### L298N – Motor Driver
+
+| L298N | Connection |
+|---|---|
+| ENA | GPIO 23 |
+| IN1 | GPIO 18 |
+| IN2 | GPIO 19 |
+| OUT1 / OUT2 | DC Motor |
+| GND | Common GND |
+| Motor Supply | External motor power supply |
+
+### Control and Alerts
+
+| Component | ESP32 |
+|---|---|
+| START / STOP Button | GPIO 13 |
+| Red LED | GPIO 4 |
+| Green LED | GPIO 14 |
+| Active Buzzer | GPIO 22 |
+
+LEDs are connected through current-limiting resistors.
+
+**Note:** All circuit grounds must be connected appropriately. Motor power and logic power must be designed according to the components' electrical specifications.
+
+## 8. Communication Architecture
+
+The system uses MQTT over TCP to transfer measurements from the ESP32 to the PC.
+
+**Communication parameters:**
+
+- Protocol: MQTT
+- Broker: Eclipse Mosquitto
+- Port: 1883
+- Topic: `smart-machine/sensors`
+- Publisher: ESP32
+- Subscriber: Python Backend
+
+### Example JSON Message
+
+```json
 {
-  "temperature": 34.2,
-  "current": 1.35,
-  "rpm": 2870,
-  "vibration": 0.42
+  "temperature": 35.6,
+  "current": 1.25,
+  "vibration_rms_counts": 0.42,
+  "rpm": 1450
 }
+```
 
-The final sampling rate and data format will be determined during the acquisition and calibration phases.
-📊 Machine Parameters
-The system will monitor four main physical parameters:
-🌡️ Temperature
-Used to monitor motor heating and detect abnormal thermal behavior.
-⚡ Current
-Used to observe motor electrical consumption.
-An increase in mechanical load is expected to produce an increase in motor current.
-🔄 RPM
-Used to monitor rotational speed.
-The encoder will provide pulses that can be converted into RPM.
-The basic relation is:
-RPM = (Pulses per second / Pulses per revolution) × 60
+The actual transmitted payload may contain additional status and alert fields.
 
-📳 Vibration
-Vibration is one of the most important parameters of the project.
-It will be used to study mechanical behavior and detect conditions such as imbalance.
-🚨 Machine States
-The initial project will focus on three main machine conditions:
-🟢 Normal
-The machine operates under normal conditions.
-Expected behavior:
-- Stable RPM
-- Normal current
-- Stable temperature
-- Low and stable vibration
-🟠 Imbalance
-A controlled mechanical imbalance is introduced into the rotating system.
-Expected behavior:
-- Increased vibration
-- Possible small current increase
-- Possible RPM reduction
-- Possible temperature increase
-Vibration analysis and FFT will be particularly important for this condition.
-🔴 Overload
-A controlled mechanical load is applied to the motor.
-Expected behavior:
-- Increased current
-- Reduced RPM
-- Increased temperature over time
-- Possible increase in vibration
-🟡 Warning / Anomaly
-These terms describe system status rather than necessarily representing a specific mechanical fault.
-Warning means that one or more measurements are moving outside the expected normal range.
-Anomaly means that the observed machine behavior differs from the learned or established normal behavior.
-The system will later attempt to identify the cause of the anomaly as:
-ANOMALY
-   │
-   ├── IMBALANCE
-   │
-   └── OVERLOAD
+## 9. Backend & Database
 
-📈 Signal Processing
-Raw vibration data will be analyzed using signal-processing techniques.
-The planned analysis includes:
-- Filtering
-- RMS calculation
-- Peak value
-- Peak-to-peak value
-- Variance
-- Standard deviation
-- Frequency analysis
-- Fast Fourier Transform (FFT)
-- Dominant frequency extraction
-The objective is to identify measurable differences between the different machine conditions.
-🧠 Machine Learning
-Machine Learning will be introduced after reliable data acquisition and signal analysis.
-The planned pipeline is:
-Raw Sensor Data
-       │
-       ▼
-Data Cleaning
-       │
-       ▼
-Signal Processing
-       │
-       ▼
-Feature Extraction
-       │
-       ▼
-Labeled Dataset
-       │
-       ▼
-Train / Test
-       │
-       ▼
-Machine Learning Model
-       │
-       ▼
-Machine State Classification
+The Backend is developed using Python and FastAPI.
 
-Possible classification results:
-NORMAL
-IMBALANCE
-OVERLOAD
+Its responsibilities include:
 
-The final Machine Learning algorithm will be selected after analyzing the real dataset.
-🧪 Experimental Tests
-The project will use controlled experiments to generate real data.
-Test 1 — Normal Operation
-The machine operates without intentional fault.
-Data is collected for:
-- Temperature
-- Current
-- RPM
-- Vibration
-Test 2 — Imbalance
-A controlled mechanical imbalance is introduced.
-The system observes the changes in:
-- Vibration
-- RPM
-- Current
-- Temperature
-Test 3 — Overload
-A controlled mechanical load is applied.
-The system observes:
-- Current increase
-- RPM decrease
-- Temperature increase
-- Vibration behavior
-Test 4 — Return to Normal
-The abnormal condition is removed.
-The objective is to verify that the measured parameters return toward their normal behavior.
-🛣️ Project Roadmap
-The project is divided into several phases.
-Phase 0 — Definition, Analysis & Design
-- Define requirements
-- Finalize architecture
-- Define machine states
-- Select sensors
-- Study RPM measurement
-- Define communication architecture
-- Prepare initial BOM
-Deliverable: System architecture + specifications + BOM.
-Phase 1 — Mechanical Prototype
-- Select the final motor
-- Build the mechanical support
-- Install shaft and bearings
-- Install rotating element
-- Prepare controlled imbalance method
-- Prepare controlled overload method
-- Add mechanical protection
-- Add emergency stop
-Deliverable: Safe and functional mechanical prototype.
-Phase 2 — Motor Control & Power
-- Connect 12V power supply
-- Integrate BTS7960
-- Control motor using ESP32
-- Implement PWM
-- Test different speeds
-- Verify electrical stability
-Deliverable: Motor controlled by ESP32.
-Phase 3 — Sensor Acquisition
-- Temperature acquisition
-- Current acquisition
-- Vibration acquisition
-- Encoder acquisition
-- RPM calculation
-- Timestamped measurements
-Deliverable: ESP32 acquisition firmware.
-Phase 4 — Calibration & Measurement Validation
-- Validate RPM
-- Validate temperature
-- Validate current
-- Study vibration baseline
-- Identify noise and offsets
-Deliverable: Calibration and validation results.
-Phase 5 — ESP32 → PC Communication
-- Connect ESP32 to Wi-Fi
-- Configure MQTT
-- Create MQTT topics
-- Receive data on PC
-- Store measurement sessions
-- Define data format
-Deliverable: Working ESP32 → MQTT → PC pipeline.
-Phase 6 — Dataset Creation
-Create real datasets for:
-NORMAL
-IMBALANCE
-OVERLOAD
+- Receiving MQTT messages.
+- Processing incoming measurements.
+- Storing measurements in SQLite.
+- Managing machine status and alerts.
+- Providing API endpoints for the Dashboard.
 
-Multiple experimental sessions will be performed for each condition.
-Deliverable: Labeled real-world dataset.
-Phase 7 — Signal Processing
-- Filtering
-- RMS
-- Peak
-- Variance
-- FFT
-- Frequency analysis
-- Feature extraction
-Deliverable: Signal-processing tools and feature dataset.
-Phase 8 — Basic Anomaly Detection
-Before Machine Learning, implement a rule-based baseline.
-Examples:
-High vibration
-      ↓
-Possible imbalance
+The SQLite database contains measurement and alert records.
 
-High current + reduced RPM
-      ↓
-Possible overload
+## 10. Web Dashboard
 
-Deliverable: First anomaly-detection system.
-Phase 9 — Machine Learning
-- Prepare dataset
-- Select features
-- Train models
-- Test models
-- Calculate performance metrics
-- Analyze confusion matrix
-- Select final model
-Deliverable: Trained ML model and evaluation results.
-Phase 10 — Dashboard
-The dashboard will display:
-- Temperature
-- Current
-- RPM
-- Vibration
-- Machine state
-- Alerts
-- Historical data
-- ML classification
-Deliverable: Real-time monitoring dashboard.
-Phase 11 — Full System Integration
-Final architecture:
-Machine
-   ↓
-Sensors
-   ↓
-ESP32
-   ↓
-Wi-Fi / MQTT
-   ↓
-PC
-   ↓
-Data Storage
-   ↓
-Signal Processing
-   ↓
-Machine Learning
-   ↓
-Dashboard
-   ↓
-Alarm
+The monitoring interface is developed using HTML, CSS, and JavaScript.
 
-Deliverable: Integrated Smart Industrial Machine V1.
-Phase 12 — Validation & Performance Testing
-The final system will be tested under:
-- Normal operation
-- Imbalance
-- Overload
-- Return to normal
-- Different speeds
-- Different loads
-- Communication interruptions
-- Sensor noise
-Performance will be evaluated using:
-- Measurement accuracy
-- Detection rate
-- ML accuracy
-- Precision
-- Recall
-- F1-score
-- False positives
-- False negatives
-- Detection response time
-Deliverable: Final validation report.
-Phase 13 — Final Prototype & Documentation
-Finalization of:
-- Mechanical prototype
-- Electronics
-- Wiring
-- Software
-- ML model
-- Dashboard
-- Documentation
-- GitHub repository
-- Technical report
-- Presentation
-- Demonstration video
-Final Deliverable:
-A complete intelligent rotating-machine monitoring prototype capable of acquiring real sensor data, detecting abnormal behavior, and classifying machine conditions.
+It provides:
 
-🗂️ Project Structure
-The repository will progressively be organized as follows:
+- Real-time temperature monitoring.
+- Vibration monitoring.
+- Electrical current monitoring.
+- RPM visualization.
+- Machine operating status.
+- Alert visualization.
+- Historical measurement information.
+
+## 11. Anomaly Detection
+
+The current prototype implements threshold-based anomaly detection.
+
+The measured parameters are compared with predefined operating limits.
+
+Possible abnormal conditions include:
+
+- High temperature.
+- Excessive vibration.
+- Abnormal current consumption.
+- Unexpected RPM variations.
+
+The system uses visual and audible indicators to notify the user when an abnormal condition is detected.
+
+**Current implementation:** Rule-based detection using predefined thresholds.
+
+Machine Learning classification is planned for a future development phase.
+
+## 12. Project Development Roadmap
+
+| Phase | Description | Status |
+|---|---|---|
+| Phase 0 | Requirements and system architecture | Completed |
+| Phase 1 | Prototype and hardware integration | In progress |
+| Phase 2 | Sensor acquisition | In progress |
+| Phase 3 | MQTT communication | Implemented |
+| Phase 4 | Python Backend and SQLite | Implemented |
+| Phase 5 | Web Dashboard | Implemented |
+| Phase 6 | Anomaly detection | Initial implementation |
+| Phase 7 | Signal processing and FFT | Planned |
+| Phase 8 | Dataset creation | Planned |
+| Phase 9 | Machine Learning | Planned |
+| Phase 10 | Full validation and optimization | Planned |
+
+## 13. Future Perspectives
+
+Future improvements include:
+
+- Sensor calibration and measurement accuracy improvement.
+- Advanced vibration analysis using FFT.
+- Detection of mechanical imbalance and overload.
+- Building a labeled dataset from experimental measurements.
+- Integrating Machine Learning for machine-state classification.
+- Remote monitoring through Cloud services.
+- Additional industrial sensors and communication protocols.
+
+## 14. Project Structure
+
+```text
 smart-industrial-machine/
 │
 ├── README.md
 │
-├── docs/
-│   ├── cahier-des-charges/
-│   ├── architecture/
-│   ├── roadmap/
-│   └── reports/
-│
 ├── firmware/
 │   └── esp32/
-│
-├── communication/
-│   └── mqtt/
+│       └── smart_industrial_machine.ino
 │
 ├── backend/
-│   └── python/
-│
-├── data/
-│   ├── raw/
-│   └── processed/
-│
-├── signal_processing/
-│
-├── machine_learning/
+│   ├── main.py
+│   ├── database.py
+│   ├── .env.example
+│   └── requirements.txt
 │
 ├── dashboard/
+│   ├── index.html
+│   ├── style.css
+│   └── script.js
 │
-├── hardware/
-│   ├── schematics/
+├── docs/
+│   ├── architecture/
 │   ├── wiring/
-│   └── mechanical/
+│   └── reports/
 │
-└── tests/
+└── hardware/
+    ├── schematics/
+    └── components/
+```
 
-The folders will be populated progressively as the project advances.
-👥 Team
-Project Members
+## 15. Getting Started
+
+### Requirements
+
+- Python
+- ESP32 development board
+- Arduino IDE or PlatformIO
+- Eclipse Mosquitto
+- Web browser
+- Required Python dependencies
+
+### Start the MQTT Broker
+
+Start the Mosquitto service on the PC.
+
+### Start the Backend
+
+From the project root:
+
+```bash
+python -m uvicorn backend.main:app --reload
+```
+
+### Start the Dashboard
+
+From the dashboard directory:
+
+```bash
+python -m http.server 5500
+```
+
+Open:
+
+```text
+http://localhost:5500
+```
+
+Configure the ESP32 Wi-Fi and MQTT credentials locally before uploading the firmware.
+
+## 16. Project Team
+
+**Project Members**
+
 - Yosri Ben Amor
-- [Binôme Name]
-Development Workflow
-Each team member works on a dedicated branch.
-main
- │
- ├── yosri
- │
- └── binome
+- [Team Member Name]
 
-Features and modifications will be merged into main through Pull Requests.
-The main branch will represent the stable version of the project.
-📊 Project Status
-Current Phase
-PHASE 0 — Definition, Analysis & Design
+**Development Branches**
 
-Current Progress
-- [x] GitHub repository created
-- [x] Project roadmap defined
-- [x] Initial system architecture defined
-- [x] Initial hardware list defined
-- [x] Communication approach selected: Wi-Fi + MQTT
-- [ ] Final motor selection
-- [ ] Final mechanical design
-- [ ] Final sensor specifications
-- [ ] Detailed electrical architecture
-- [ ] Phase 0 validation
-🚀 Future Perspectives
-Possible future extensions include:
-- Misalignment detection
-- Additional vibration sensors
-- More machine fault classes
-- Edge Machine Learning
-- ESP32-based local anomaly detection
-- Industrial communication protocols
-- Cloud monitoring
-- Remote notifications
-- Predictive maintenance models
-- Real-time industrial IoT integration
-📄 Documentation
-The project documentation will include:
-- Cahier des charges
-- System architecture
-- Hardware documentation
-- Electrical diagrams
-- Mechanical design
-- Dataset documentation
-- Signal-processing analysis
-- Machine Learning results
-- Validation tests
-- Final technical report
-⚠️ Project Philosophy
-The project follows a progressive development approach:
-Reliable Hardware
-       ↓
-Reliable Measurements
-       ↓
-Real Dataset
-       ↓
-Signal Processing
-       ↓
-Basic Detection
-       ↓
-Machine Learning
-       ↓
-Dashboard
-       ↓
-Full Integration
-       ↓
-Validation
+- `main` – Stable project version.
+- `yosri` – Development branch.
+- `binome` – Team member development branch.
 
-Machine Learning will only be introduced after obtaining reliable measurements and a sufficiently representative real-world dataset.
+## 17. Conclusion
+
+Smart Industrial Machine combines embedded systems, IoT communication, data acquisition, and web technologies to build an intelligent motor-monitoring prototype.
+
+The project establishes a foundation for real-time industrial monitoring and future predictive-maintenance applications.
+
+---
+
+Smart Industrial Machine – From Sensor Data to Intelligent Monitoring

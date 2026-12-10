@@ -1,0 +1,373 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Industrial Machine</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <div class="logo-icon">SIM</div>
+            <div>
+                <h2>Smart Machine</h2>
+                <p>Monitoring System</p>
+            </div>
+        </div>
+
+        <div class="menu-title">MENU PRINCIPAL</div>
+
+        <nav class="navigation">
+
+            <button class="nav-link active" data-page="dashboard">
+                <span>▦</span> Dashboard
+            </button>
+
+            <button class="nav-link" data-page="history">
+                <span>◷</span> Historique
+            </button>
+
+            <button class="nav-link" data-page="alerts">
+                <span>♧</span> Alertes
+            </button>
+
+            <button class="nav-link" data-page="statistics">
+                <span>▤</span> Statistiques
+            </button>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="connection-indicator"></div>
+            <span>Machine Monitoring</span>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h1 id="pageTitle">Dashboard</h1>
+                <p id="pageSubtitle">
+                    Surveillance en temps réel de la machine
+                </p>
+            </div>
+
+            <div class="topbar-right">
+                <span class="live-indicator"></span>
+                <span>Live Monitoring</span>
+            </div>
+
+        </header>
+
+
+        <!-- DASHBOARD PAGE -->
+        <section class="page active" id="dashboard">
+
+            <div class="section-heading">
+                <h2>État de la machine</h2>
+                <span class="status" id="status">Connexion...</span>
+            </div>
+
+            <div class="grid">
+
+                <div class="card metric-card">
+                    <div class="metric-heading">
+                        <h3>Température</h3>
+                        <span class="metric-icon orange">°C</span>
+                    </div>
+
+                    <div class="value">
+                        <span id="temperature">--</span>
+                        <small>°C</small>
+                    </div>
+                </div>
+
+
+                <div class="card metric-card">
+                    <div class="metric-heading">
+                        <h3>Vibrations</h3>
+                        <span class="metric-icon blue">〰</span>
+                    </div>
+
+                    <div class="value">
+                        <span id="vibration">--</span>
+                        <small>g</small>
+                    </div>
+                </div>
+
+
+                <div class="card metric-card">
+                    <div class="metric-heading">
+                        <h3>Courant</h3>
+                        <span class="metric-icon yellow">A</span>
+                    </div>
+
+                    <div class="value">
+                        <span id="current">--</span>
+                        <small>A</small>
+                    </div>
+                </div>
+
+
+                <div class="card metric-card">
+                    <div class="metric-heading">
+                        <h3>Vitesse du moteur</h3>
+                        <span class="metric-icon purple">RPM</span>
+                    </div>
+
+                    <div class="value">
+                        <span id="rpm">--</span>
+                        <small>RPM</small>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <div class="section-heading charts-heading">
+                <h2>Évolution des mesures</h2>
+                <span class="secondary-text">Dernières mesures</span>
+            </div>
+
+            <div class="charts">
+
+                <div class="card chart-card">
+                    <h3>Température (°C)</h3>
+
+                    <div class="chart-container">
+                        <canvas id="temperatureChart"></canvas>
+                    </div>
+                </div>
+
+
+                <div class="card chart-card">
+                    <h3>Vibrations (g)</h3>
+
+                    <div class="chart-container">
+                        <canvas id="vibrationChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+            <p class="connection-message" id="connection">
+                Connexion au backend...
+            </p>
+
+        </section>
+
+
+        <!-- STATISTICS PAGE -->
+        <section class="page" id="statistics">
+
+            <div class="section-heading">
+                <h2>Statistiques & Performance</h2>
+                <span class="secondary-text">
+                    Vue globale de la machine
+                </span>
+            </div>
+
+
+            <div class="grid">
+
+                <!-- TOTAL MEASUREMENTS -->
+                <div class="card metric-card">
+
+                    <div class="metric-heading">
+                        <h3>Total Measurements</h3>
+                        <span class="metric-icon blue">M</span>
+                    </div>
+
+                    <div class="value">
+                        <span id="statTotalMeasurements">--</span>
+                    </div>
+
+                </div>
+
+
+                <!-- TOTAL ALERTS -->
+                <div class="card metric-card">
+
+                    <div class="metric-heading">
+                        <h3>Total Alerts</h3>
+                        <span class="metric-icon orange">!</span>
+                    </div>
+
+                    <div class="value">
+                        <span id="statTotalAlerts">--</span>
+                    </div>
+
+                </div>
+
+
+                <!-- CURRENT STATUS -->
+                <div class="card metric-card">
+
+                    <div class="metric-heading">
+                        <h3>Current Status</h3>
+                        <span class="metric-icon purple">S</span>
+                    </div>
+
+                    <div class="value">
+                        <span id="statCurrentStatus">--</span>
+                    </div>
+
+                </div>
+
+
+                <!-- LAST ALERT -->
+                <div class="card metric-card">
+
+                    <div class="metric-heading">
+                        <h3>Last Alert</h3>
+                        <span class="metric-icon yellow">!</span>
+                    </div>
+
+                    <div class="value">
+                        <span id="statLastAlert">--</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- LAST ALERT DETAILS -->
+            <div class="card table-card">
+
+                <h3>Dernière alerte enregistrée</h3>
+
+                <p id="statLastAlertMessage">
+                    Chargement...
+                </p>
+
+                <p id="statLastAlertDate" class="secondary-text">
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- HISTORY PAGE -->
+        <section class="page" id="history">
+
+            <div class="section-heading">
+                <h2>Historique des mesures</h2>
+
+                <span class="secondary-text">
+                    20 dernières mesures
+                </span>
+            </div>
+
+            <div class="card table-card">
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Date / Heure</th>
+                                <th>Température</th>
+                                <th>Vibration</th>
+                                <th>Courant</th>
+                                <th>RPM</th>
+                                <th>État</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="measurementsTable">
+
+                            <tr>
+                                <td colspan="6">Chargement...</td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ALERTS PAGE -->
+        <section class="page" id="alerts">
+
+            <div class="section-heading">
+                <h2>Historique des alertes</h2>
+
+                <span class="secondary-text">
+                    20 dernières alertes
+                </span>
+            </div>
+
+            <div class="card table-card">
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Date / Heure</th>
+                                <th>État</th>
+                                <th>Message</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="alertsTable">
+
+                            <tr>
+                                <td colspan="3">Chargement...</td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer>
+
+            Smart Industrial Machine © 2026
+
+            <span id="dataSource">
+                Source : SIMULATION
+            </span>
+
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>
