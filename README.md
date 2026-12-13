@@ -265,7 +265,7 @@ Machine Learning classification is planned for a future development phase.
 |---|---|---|
 | Phase 0 | Requirements and system architecture | Completed |
 | Phase 1 | Prototype and hardware integration | In progress |
-| Phase 2 | Sensor acquisition | In progress |
+| Phase 2 | Sensor acquisition | Implemented |
 | Phase 3 | MQTT communication | Implemented |
 | Phase 4 | Python Backend and SQLite | Implemented |
 | Phase 5 | Web Dashboard | Implemented |
@@ -309,14 +309,10 @@ smart-industrial-machine/
 │   ├── style.css
 │   └── script.js
 │
-├── docs/
-│   ├── architecture/
-│   ├── wiring/
-│   └── reports/
 │
 └── hardware/
-    ├── schematics/
-    └── components/
+    ├── components_list/
+    └── pin_configuration/
 ```
 
 ## 15. Getting Started
@@ -363,13 +359,13 @@ Configure the ESP32 Wi-Fi and MQTT credentials locally before uploading the firm
 **Project Members**
 
 - Yosri Ben Amor
-- [Team Member Name]
+- [Esra Ben Amor]
 
 **Development Branches**
 
 - `main` – Stable project version.
 - `yosri` – Development branch.
-- `binome` – Team member development branch.
+- `ESRA ` – Team member development branch.
 
 ## 17. Conclusion
 
