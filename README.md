@@ -359,13 +359,11 @@ Configure the ESP32 Wi-Fi and MQTT credentials locally before uploading the firm
 **Project Members**
 
 - Yosri Ben Amor
-- [Esra Ben Amor]
 
 **Development Branches**
 
 - `main` – Stable project version.
 - `yosri` – Development branch.
-- `ESRA ` – Team member development branch.
 
 ## 17. Conclusion
 
